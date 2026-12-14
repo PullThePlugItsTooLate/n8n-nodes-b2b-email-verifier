@@ -1,0 +1,52 @@
+name: CI & Package Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-tests:
+    name: ESLint (n8n Cloud Rules), Strict Typecheck, Vitest (>=95% Coverage) & Tarball Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: ESLint zero-warning check
+        run: npm run lint
+
+      - name: Strict TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Vitest suite with V8 coverage gate (>=95%)
+        run: npm run test:coverage
+
+      - name: Production build & SVG asset verification
+        run: |
+          npm run build
+          test -f dist/index.js
+          test -f dist/credentials/ApifyEmailIntelApi.credentials.js
+          test -f dist/nodes/B2bEmailVerifier/B2bEmailVerifier.node.js
+          test -f dist/nodes/B2bEmailVerifier/b2bEmailVerifier.light.svg
+          test -f dist/nodes/B2bEmailVerifier/b2bEmailVerifier.dark.svg
+          test -f dist/credentials/apifyEmailIntel.light.svg
+          test -f dist/credentials/apifyEmailIntel.dark.svg
+
+      - name: Pack npm tarball & verify zero runtime dependencies
+        run: |
+          npm pack --dry-run
+          node -e "const pkg = require('./package.json'); if (pkg.dependencies && Object.keys(pkg.dependencies).length > 0) { throw new Error('Runtime dependencies are forbidden in verified n8n community nodes'); }"
