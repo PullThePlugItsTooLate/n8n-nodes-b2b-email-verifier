@@ -245,7 +245,11 @@ export class B2bEmailVerifier implements INodeType {
 				) as EmailIntelOperation;
 				const handler = registry.get(operation);
 				if (!handler) {
-					throw new InputValidationError(`Unsupported operation: ${String(operation)}`);
+					throw new NodeOperationError(
+						this.getNode(),
+						`Unsupported operation: ${String(operation)}`,
+						{ itemIndex },
+					);
 				}
 
 				const additionalOptions =

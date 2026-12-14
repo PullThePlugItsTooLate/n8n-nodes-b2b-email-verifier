@@ -50,3 +50,6 @@ jobs:
         run: |
           npm pack --dry-run
           node -e "const pkg = require('./package.json'); if (pkg.dependencies && Object.keys(pkg.dependencies).length > 0) { throw new Error('Runtime dependencies are forbidden in verified n8n community nodes'); }"
+
+      - name: Official n8n Cloud Security & Verification Scanner (@beta)
+        run: NPM_CONFIG_IGNORE_SCRIPTS=true npx --yes @n8n/scan-community-package@beta .

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-b2b-email-verifier",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Verify B2B emails (SMTP, MX, SPF/DMARC, Catch-All, 100k+ Disposable, Microsoft 365 & Google Workspace Port-443 checks) and find verified corporate work emails from Name + Domain.",
   "keywords": [
     "n8n-community-node-package",
